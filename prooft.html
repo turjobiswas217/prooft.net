@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prooft - AI-Powered Writing Perfection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Georgia:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #3d2817 0%, #2a1810 50%, #1a0f0a 100%);
+            color: #e5e7eb;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInTop {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.1; }
+            50% { opacity: 0.2; }
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Background animations */
+        .bg-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            mix-blend-mode: multiply;
+            filter: blur(80px);
+            opacity: 0.1;
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        .blob:nth-child(2) {
+            animation-delay: 2s;
+        }
+
+        /* Main header */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideInTop 0.8s ease-out;
+            position: relative;
+            z-index: 2;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            color: #fbbf24;
+        }
+
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 4.5rem;
+            font-weight: 900;
+            letter-spacing: -2px;
+            background: linear-gradient(to right, #fcd34d, #fb923c, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #d1d5db;
+            max-width: 600px;
+            margin: 20px auto 0;
+        }
+
+        /* Upload area */
+        .upload-area {
+            background: linear-gradient(to bottom right, rgba(120, 53, 15, 0.4), rgba(124, 45, 18, 0.2));
+            border: 2px dashed rgba(245, 158, 11, 0.5);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 24px;
+            animation: fadeIn 0.8s ease-out 0.2s both;
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 2;
+        }
+
+        .upload-area:hover {
+            border-color: rgba(245, 158, 11, 0.8);
+            background: linear-gradient(to bottom right, rgba(120, 53, 15, 0.5), rgba(124, 45, 18, 0.3));
+        }
+
+        .upload-icon {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 20px;
+            padding: 12px;
+            background: rgba(245, 158, 11, 0.15);
+            border-radius: 12px;
+            color: #fbbf24;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-text h3 {
+            color: #e5e7eb;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .upload-text p {
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        /* Editor area */
+        .editor-section {
+            background: linear-gradient(to bottom right, rgba(0, 0, 0, 0.4), rgba(124, 45, 18, 0.2));
+            border: 1px solid rgba(217, 119, 6, 0.3);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            animation: fadeIn 0.8s ease-out 0.3s both;
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 2;
+        }
+
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(217, 119, 6, 0.3);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .word-count {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #fbbf24;
+        }
+
+        .word-count.exceeded {
+            color: #f87171;
+        }
+
+        textarea {
+            width: 100%;
+            height: 250px;
+            background: transparent;
+            border: none;
+            padding: 16px;
+            color: #f3f4f6;
+            font-family: 'Georgia', serif;
+            resize: none;
+            outline: none;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        textarea::placeholder {
+            color: #6b7280;
+        }
+
+        /* Button */
+        .analyze-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(to right, #f59e0b, #f97316);
+            color: #000;
+            font-weight: bold;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: 'Syne', sans-serif;
+            animation: fadeIn 0.8s ease-out 0.4s both;
+            position: relative;
+            z-index: 2;
+        }
+
+        .analyze-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+        }
+
+        .analyze-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(0, 0, 0, 0.3);
+            border-top: 3px solid #000;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Results section */
+        .results-container {
+            display: none;
+            animation: fadeIn 0.6s ease-out;
+            position: relative;
+            z-index: 2;
+        }
+
+        .results-container.active {
+            display: block;
+        }
+
+        .back-btn {
+            color: #fbbf24;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            color: #fcd34d;
+        }
+
+        .results-header {
+            margin-bottom: 30px;
+        }
+
+        .results-header h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(to right, #fcd34d, #fb923c, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .results-summary {
+            color: #9ca3af;
+        }
+
+        /* Stats grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(to bottom right, rgba(0, 0, 0, 0.4), rgba(124, 45, 18, 0.2));
+            border: 1px solid rgba(217, 119, 6, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .stat-label {
+            color: #9ca3af;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 2.25rem;
+            font-weight: bold;
+            background: linear-gradient(to right, var(--gradient-from), var(--gradient-to));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Tabs */
+        .tabs-container {
+            margin-bottom: 24px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            padding: 10px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #d1d5db;
+            border: 1px solid rgba(217, 119, 6, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            font-family: 'Syne', sans-serif;
+        }
+
+        .tab-btn:hover {
+            background: rgba(0, 0, 0, 0.5);
+            border-color: rgba(217, 119, 6, 0.6);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(to right, #f59e0b, #f97316);
+            color: #000;
+            border-color: #f59e0b;
+        }
+
+        /* Tab content */
+        .tab-content {
+            background: linear-gradient(to bottom right, rgba(0, 0, 0, 0.4), rgba(124, 45, 18, 0.2));
+            border: 1px solid rgba(217, 119, 6, 0.3);
+            border-radius: 12px;
+            padding: 24px;
+            backdrop-filter: blur(10px);
+            min-height: 400px;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        /* Issue items */
+        .issue-item {
+            background: linear-gradient(to right, rgba(127, 29, 29, 0.2), rgba(124, 45, 18, 0.2));
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .issue-item:hover {
+            border-color: rgba(239, 68, 68, 0.6);
+        }
+
+        .issue-item.warning {
+            background: linear-gradient(to right, rgba(113, 63, 18, 0.2), rgba(124, 45, 18, 0.2));
+            border-color: rgba(234, 179, 8, 0.3);
+        }
+
+        .issue-item.warning:hover {
+            border-color: rgba(234, 179, 8, 0.6);
+        }
+
+        .issue-item.success {
+            background: linear-gradient(to right, rgba(20, 83, 45, 0.2), rgba(124, 45, 18, 0.2));
+            border-color: rgba(34, 197, 94, 0.3);
+        }
+
+        .issue-item.success:hover {
+            border-color: rgba(34, 197, 94, 0.6);
+        }
+
+        .issue-item.info {
+            background: linear-gradient(to right, rgba(30, 58, 138, 0.2), rgba(124, 45, 18, 0.2));
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .issue-item.info:hover {
+            border-color: rgba(59, 130, 246, 0.6);
+        }
+
+        .issue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .issue-quote {
+            font-size: 0.9rem;
+            color: #d1d5db;
+            font-style: italic;
+            margin-bottom: 8px;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            border-left: 3px solid #fbbf24;
+            border-radius: 4px;
+        }
+
+        .issue-label {
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        .issue-label.warning {
+            background: rgba(234, 179, 8, 0.2);
+            color: #fde047;
+        }
+
+        .issue-label.success {
+            background: rgba(34, 197, 94, 0.2);
+            color: #86efac;
+        }
+
+        .issue-text {
+            font-size: 0.85rem;
+            color: #9ca3af;
+            margin-bottom: 8px;
+        }
+
+        .issue-text strong {
+            color: #d1d5db;
+        }
+
+        .issue-suggestion {
+            font-size: 0.85rem;
+            color: #86efac;
+        }
+
+        /* Score circle */
+        .score-section {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .score-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .score-circle.purple {
+            background: linear-gradient(135deg, #a855f7, #6366f1);
+        }
+
+        .score-circle.blue {
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+        }
+
+        .score-value {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .score-info h3 {
+            color: #d1d5db;
+            margin-bottom: 10px;
+        }
+
+        .score-info p {
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        /* Reference items */
+        .reference-item {
+            background: linear-gradient(to right, rgba(20, 83, 45, 0.2), rgba(124, 45, 18, 0.2));
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .reference-item:hover {
+            border-color: rgba(34, 197, 94, 0.6);
+        }
+
+        .reference-item h4 {
+            color: #86efac;
+            margin-bottom: 8px;
+        }
+
+        .reference-item p {
+            color: #9ca3af;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+
+        .reference-item a {
+            color: #4ade80;
+            word-break: break-all;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.3s;
+        }
+
+        .reference-item a:hover {
+            color: #86efac;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #9ca3af;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .tab-buttons {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background animations -->
+    <div class="bg-elements">
+        <div class="blob" style="top: 80px; left: 40px; width: 300px; height: 300px; background: #d97706;"></div>
+        <div class="blob" style="bottom: -128px; right: 80px; width: 300px; height: 300px; background: #ea580c;"></div>
+    </div>
+
+    <div class="container">
+        <!-- Editor section -->
+        <div id="editorSection">
+            <header>
+                <div class="logo-section">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                    <h1>PROOFT</h1>
+                </div>
+                <p class="subtitle">AI-Powered Writing Perfection. Grammar, Style, Plagiarism & Fact-Check in One Place.</p>
+            </header>
+
+            <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="32" height="32">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                </div>
+                <div class="upload-text">
+                    <h3>Drag & drop your article or click to browse</h3>
+                    <p>Max 1500 words • .txt or .docx format</p>
+                </div>
+                <input type="file" id="fileInput" accept=".txt,.docx" onchange="handleFileUpload(event)">
+            </div>
+
+            <div class="editor-section">
+                <div class="editor-header">
+                    <span>Or paste your article here</span>
+                    <span class="word-count" id="wordCountDisplay">0 / 1500 words</span>
+                </div>
+                <textarea id="articleText" placeholder="Paste your article text here..." oninput="updateWordCount()"></textarea>
+            </div>
+
+            <button class="analyze-btn" onclick="analyzeArticle()" id="analyzeBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                    <path d="M12 5a3 3 0 1 0 6 0 3 3 0 0 0-6 0m0 0a3 3 0 1 0-6 0 3 3 0 0 0 6 0"></path>
+                    <path d="M9 13a6 6 0 0 0-6 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a6 6 0 0 0-6-6H9z"></path>
+                </svg>
+                <span>Analyze Article</span>
+            </button>
+        </div>
+
+        <!-- Results section -->
+        <div id="resultsSection" class="results-container">
+            <button class="back-btn" onclick="backToEditor()">← Back to Editor</button>
+
+            <div class="results-header">
+                <h2>Analysis Complete</h2>
+                <p class="results-summary" id="resultsSummary"></p>
+            </div>
+
+            <div class="stats-grid" id="statsGrid"></div>
+
+            <div class="tabs-container">
+                <div class="tab-buttons" id="tabButtons"></div>
+                <div class="tab-content" id="tabContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentResults = null;
+        let wordCount = 0;
+
+        function updateWordCount() {
+            const text = document.getElementById('articleText').value;
+            wordCount = text.trim().split(/\s+/).filter(w => w.length > 0).length;
+            const display = document.getElementById('wordCountDisplay');
+            display.textContent = `${wordCount} / 1500 words`;
+            display.classList.toggle('exceeded', wordCount > 1500);
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('articleText').value = e.target.result;
+                    updateWordCount();
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        function analyzeArticle() {
+            const text = document.getElementById('articleText').value;
+            
+            if (text.trim().length === 0) {
+                alert('Please enter or upload an article first!');
+                return;
+            }
+
+            if (wordCount > 1500) {
+                alert('Article exceeds 1500 words. Current: ' + wordCount + ' words');
+                return;
+            }
+
+            // Show loading state
+            const btn = document.getElementById('analyzeBtn');
+            btn.disabled = true;
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<div class="spinner"></div><span>Analyzing...</span>';
+
+            // Simulate analysis with timeout
+            setTimeout(() => {
+                currentResults = generateMockAnalysis();
+                showResults();
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+            }, 2000);
+        }
+
+        function generateMockAnalysis() {
+            return {
+                summary: "Well-written article with minor grammatical improvements needed. Very low plagiarism detected (2%). Authentic human writing throughout.",
+                aiScore: 8,
+                plagiarismScore: 2,
+                grammarIssues: [
+                    { line: "The quick brown fox jumps over the lazy dog.", issue: "Missing Oxford comma in list", suggestion: "Consider reviewing punctuation patterns.", severity: "low" },
+                    { line: "He don't know what to do.", issue: "Subject-verb disagreement", suggestion: "He doesn't know what to do.", severity: "high" },
+                    { line: "Their going to the store tomorrow.", issue: "Wrong homophone usage", suggestion: "They're going to the store tomorrow.", severity: "high" }
+                ],
+                wordChoices: [
+                    { original: "utilize", suggestion: "use", reason: "More concise and direct" },
+                    { original: "very nice", suggestion: "excellent", reason: "Stronger word choice" },
+                    { original: "in order to", suggestion: "to", reason: "Eliminates unnecessary words" }
+                ],
+                sentenceImprovements: [
+                    { original: "The thing that we need to do is important.", improved: "We must prioritize this task.", explanation: "More direct and impactful" },
+                    { original: "It is clear that the situation is complex.", improved: "The situation is clearly complex.", explanation: "Removes passive construction" }
+                ],
+                aiDetection: "The article displays authentic human writing patterns with natural voice variation, conversational tone, and genuine personal perspective. No AI-generated markers detected.",
+                plagiarizedLines: [
+                    { line: "Climate change affects global temperatures.", percentage: 45, source: "Scientific consensus on climate" }
+                ],
+                factCheckIssues: [
+                    { claim: "Water boils at 100°C", status: "verified", suggestion: "Accurate at sea level (varies with altitude)" },
+                    { claim: "The earth orbits the sun", status: "verified", suggestion: "Well-established scientific fact" }
+                ],
+                references: [
+                    { title: "The Art of Scientific Writing", url: "https://example.com/scientific-writing", relevance: "Writing techniques and clarity" },
+                    { title: "Grammar and Style Guide", url: "https://example.com/grammar", relevance: "Grammatical standards" },
+                    { title: "Fact-Checking Resources", url: "https://example.com/factcheck", relevance: "Verification methodology" }
+                ]
+            };
+        }
+
+        function showResults() {
+            document.getElementById('editorSection').style.display = 'none';
+            document.getElementById('resultsSection').classList.add('active');
+
+            // Update summary
+            document.getElementById('resultsSummary').textContent = currentResults.summary;
+
+            // Update stats
+            const statsHTML = `
+                <div class="stat-card" style="--gradient-from: #a855f7; --gradient-to: #6366f1;">
+                    <div class="stat-label">AI Detection Score</div>
+                    <div class="stat-value">${currentResults.aiScore}%</div>
+                </div>
+                <div class="stat-card" style="--gradient-from: #3b82f6; --gradient-to: #06b6d4;">
+                    <div class="stat-label">Plagiarism</div>
+                    <div class="stat-value">${currentResults.plagiarismScore}%</div>
+                </div>
+                <div class="stat-card" style="--gradient-from: #ef4444; --gradient-to: #f97316;">
+                    <div class="stat-label">Grammar Issues</div>
+                    <div class="stat-value">${currentResults.grammarIssues.length}</div>
+                </div>
+                <div class="stat-card" style="--gradient-from: #22c55e; --gradient-to: #10b981;">
+                    <div class="stat-label">Suggestions</div>
+                    <div class="stat-value">${currentResults.wordChoices.length + currentResults.sentenceImprovements.length}</div>
+                </div>
+            `;
+            document.getElementById('statsGrid').innerHTML = statsHTML;
+
+            // Create tabs
+            const tabs = [
+                { id: 'grammar', label: '✏️ Grammar' },
+                { id: 'ai', label: '🤖 AI Detection' },
+                { id: 'plagiarism', label: '🔍 Plagiarism' },
+                { id: 'factcheck', label: '✓ Fact Check' },
+                { id: 'references', label: '📚 References' }
+            ];
+
+            let tabButtonsHTML = '';
+            let tabContentHTML = '';
+
+            tabs.forEach((tab, index) => {
+                tabButtonsHTML += `<button class="tab-btn ${index === 0 ? 'active' : ''}" onclick="switchTab('${tab.id}')">${tab.label}</button>`;
+                tabContentHTML += `<div id="tab-${tab.id}" class="tab-pane ${index === 0 ? 'active' : ''}"></div>`;
+            });
+
+            document.getElementById('tabButtons').innerHTML = tabButtonsHTML;
+            document.getElementById('tabContent').innerHTML = tabContentHTML;
+
+            // Populate tab content
+            populateGrammarTab();
+            populateAITab();
+            populatePlagiarismTab();
+            populateFactCheckTab();
+            populateReferencesTab();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+        }
+
+        function populateGrammarTab() {
+            let html = '';
+            if (currentResults.grammarIssues.length === 0) {
+                html = '<div class="empty-state">✨ No grammar issues found! Your writing is perfect.</div>';
+            } else {
+                currentResults.grammarIssues.forEach(issue => {
+                    html += `
+                        <div class="issue-item">
+                            <div class="issue-header">
+                                <div>
+                                    <div class="issue-quote">"${issue.line}"</div>
+                                    <div class="issue-text"><strong>Issue:</strong> ${issue.issue}</div>
+                                    <div class="issue-suggestion"><strong>✓ Fix:</strong> ${issue.suggestion}</div>
+                                </div>
+                                <span class="issue-label">${issue.severity}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                // Add word choice improvements
+                currentResults.wordChoices.forEach(choice => {
+                    html += `
+                        <div class="issue-item warning">
+                            <div class="issue-text"><strong>Word Choice:</strong> "${choice.original}" → "${choice.suggestion}"</div>
+                            <div class="issue-suggestion">Why: ${choice.reason}</div>
+                        </div>
+                    `;
+                });
+
+                // Add sentence improvements
+                currentResults.sentenceImprovements.forEach(imp => {
+                    html += `
+                        <div class="issue-item warning">
+                            <div class="issue-text"><strong>Sentence:</strong> "${imp.original}"</div>
+                            <div class="issue-suggestion"><strong>Better:</strong> "${imp.improved}" - ${imp.explanation}</div>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('tab-grammar').innerHTML = html;
+        }
+
+        function populateAITab() {
+            const html = `
+                <div style="display: flex; gap: 30px; align-items: center;">
+                    <div class="score-circle purple">
+                        <div class="score-value">${currentResults.aiScore}%</div>
+                    </div>
+                    <div class="score-info">
+                        <h3>AI Detection Score</h3>
+                        <p>Lower percentage = More human-like writing</p>
+                        <p style="margin-top: 16px; color: #d1d5db;">${currentResults.aiDetection}</p>
+                    </div>
+                </div>
+            `;
+            document.getElementById('tab-ai').innerHTML = html;
+        }
+
+        function populatePlagiarismTab() {
+            let html = `
+                <div style="display: flex; gap: 30px; align-items: flex-start; margin-bottom: 30px;">
+                    <div class="score-circle blue">
+                        <div class="score-value">${currentResults.plagiarismScore}%</div>
+                    </div>
+                    <div class="score-info">
+                        <h3>Plagiarism Detection</h3>
+                        <p>Percentage of matched content found</p>
+                    </div>
+                </div>
+            `;
+
+            if (currentResults.plagiarizedLines.length > 0) {
+                html += '<h4 style="color: #d1d5db; margin-bottom: 16px;">Flagged Lines:</h4>';
+                currentResults.plagiarizedLines.forEach(line => {
+                    html += `
+                        <div class="issue-item info">
+                            <div class="issue-quote">"${line.line}"</div>
+                            <div class="issue-text"><strong>Match:</strong> ${line.percentage}% - ${line.source}</div>
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('tab-plagiarism').innerHTML = html;
+        }
+
+        function populateFactCheckTab() {
+            let html = '';
+            if (currentResults.factCheckIssues.length === 0) {
+                html = '<div class="empty-state">✨ All facts verified!</div>';
+            } else {
+                currentResults.factCheckIssues.forEach(issue => {
+                    html += `
+                        <div class="issue-item success">
+                            <div class="issue-text"><strong>Claim:</strong> "${issue.claim}"</div>
+                            <div class="issue-text"><strong>Status:</strong> ${issue.status}</div>
+                            <div class="issue-suggestion">💡 ${issue.suggestion}</div>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('tab-factcheck').innerHTML = html;
+        }
+
+        function populateReferencesTab() {
+            let html = '';
+            if (currentResults.references.length === 0) {
+                html = '<div class="empty-state">No references found.</div>';
+            } else {
+                currentResults.references.forEach(ref => {
+                    html += `
+                        <div class="reference-item">
+                            <h4>${ref.title}</h4>
+                            <p>${ref.relevance}</p>
+                            ${ref.url ? `<a href="${ref.url}" target="_blank">${ref.url}</a>` : ''}
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('tab-references').innerHTML = html;
+        }
+
+        function backToEditor() {
+            document.getElementById('editorSection').style.display = 'block';
+            document.getElementById('resultsSection').classList.remove('active');
+            currentResults = null;
+        }
+    </script>
+</body>
+</html>
